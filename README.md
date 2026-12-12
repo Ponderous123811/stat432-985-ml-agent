@@ -2,6 +2,8 @@
 
 基于 **28 所 985 高校（43 个方向）2026 复试/拟录取名单、历年分数线趋势及 23 套 2026 年 432 LaTeX 真题** 构建的机器学习 + Hybrid RAG + DeepSeek Tool-Calling 问答系统。
 
+- **在线 Web 体验地址**：https://ponderous123811-stat432-985-ml-agent-app-96ruur.streamlit.app/
+
 ## 目录结构
 
 ```text

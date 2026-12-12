@@ -40,7 +40,8 @@
 \begin{abstract}
 应用统计专业硕士（代码 025200）考研择校涉及多所高校差异化的初复试规则、复试差额淘汰风险评估以及富含 \LaTeX{} 数学表达式的专业课真题检索。传统通用大语言模型（LLM）在垂直院校最新分数线、复试名单分布与最新回忆版真题上缺乏真实先验，极易产生参数幻觉。针对上述问题，本文基于 28 所 985 高校（共 43 个招生方向）2026 年复试与拟录取公开名单、2019--2026 年国家线趋势及 23 套（覆盖 38 个方向）2026 年 432 统计学回忆版 \LaTeX{} 真题，设计并实现了一套集“监督意图路由 + 跨校泛化概率预测 + 无监督院校聚类 + 公式感知混合检索 + 大模型工具调用（Tool-Calling）”于一体的智能问答 Agent 系统，并支持零 API Key 离线可复现运行。
 
-实验结果表明：（1）在 220 条四分类查询基准上，融合多粒度词与字符特征的 \texttt{TF-IDF + Calibrated LinearSVC} 意图分类器达到 \textbf{78.18\%} 的准确率与 \textbf{0.7798} 的 Macro-F1，较规则基线提升 \textbf{+0.1159}；（2）在严格剔除“仅公布拟录取名单”院校后的 30 所竞争性复试队列（$N=1{,}345$）上，采用无信息泄露的复试前相对位次特征，正则化逻辑回归（Logistic Regression）在按院校分组留一的 5-Fold \texttt{GroupKFold} 跨校验证中取得最高 \texttt{ROC-AUC = 0.8543}、\texttt{PR-AUC = 0.9587} 与最低 \texttt{Brier Score = 0.1227}，显著优于在跨校迁移下出现过拟合的树模型；（3）无监督 \texttt{K-Means} 与 \texttt{PCA}（二维累计方差解释率 \textbf{70.48\%}）将 42 个有效方向稳定划分为三大考研梯队画像；（4）在 60 条标准检索基准上，保留数学原子词元与领域词典的 \texttt{Formula-Aware BM25} 将 \texttt{Recall@5} 提升至 \textbf{93.33\%}、\texttt{MRR@10} 提升至 \textbf{0.8556}，\texttt{Hybrid RRF} 兼顾了语义补充与公式精确召回。
+实验结果表明：（1）在 220 条四分类查询基准上，融合多粒度词与字符特征的 \texttt{TF-IDF + Calibrated LinearSVC} 意图分类器达到 \textbf{78.18\%} 的准确率与 \textbf{0.7798} 的 Macro-F1，较规则基线提升 \textbf{+0.1159}；（2）在严格剔除“仅公布拟录取名单”院校后的 30 所竞争性复试队列（$N=1{,}345$）上，采用无信息泄露的复试前相对位次特征，正则化逻辑回归（Logistic Regression）在按院校分组留一的 5-Fold \texttt{GroupKFold} 跨校验证中取得最高 \texttt{ROC-AUC = 0.8543}、\texttt{PR-AUC = 0.9587} 与最低 \texttt{Brier Score = 0.1227}，显著优于在跨校迁移下出现过拟合的树模型；（3）无监督 \texttt{K-Means} 与 \texttt{PCA}（二维累计方差解释率 \textbf{70.48\%}）将 42 个有效方向稳定划分为三大考研梯队画像；（4）在 60 条标准检索基准上，保留数学原子词元与领域词典的 \texttt{Formula-Aware BM25} 将 \texttt{Recall@5} 提升至 \textbf{93.33\%}、\texttt{MRR@10} 提升至 \textbf{0.8556}，\texttt{Hybrid RRF} 兼顾了语义补充与公式精确召回。系统现已部署为公开交互式 Web 应用，在线体验地址：\\
+\url{https://ponderous123811-stat432-985-ml-agent-app-96ruur.streamlit.app/}。
 
 \vspace{0.5em}
 \noindent\textbf{关键词：}机器学习路由；跨校泛化预测；概率校准；无监督聚类；公式感知 RAG；Tool-Calling Agent
