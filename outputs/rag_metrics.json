@@ -1,0 +1,67 @@
+{
+  "eval_queries_count": 60,
+  "retrieval_ablation": [
+    {
+      "mode": "dense_lsa",
+      "label": "Dense Semantic (LSA 192d)",
+      "recall_at_1": 0.55,
+      "recall_at_3": 0.6667,
+      "recall_at_5": 0.7167,
+      "mrr_at_10": 0.6263,
+      "ndcg_at_5": 0.6357
+    },
+    {
+      "mode": "naive_bm25",
+      "label": "Naive BM25 (No Formula Tok)",
+      "recall_at_1": 0.7333,
+      "recall_at_3": 0.9,
+      "recall_at_5": 0.9,
+      "mrr_at_10": 0.8157,
+      "ndcg_at_5": 0.8341
+    },
+    {
+      "mode": "bm25",
+      "label": "Formula-Aware BM25",
+      "recall_at_1": 0.7833,
+      "recall_at_3": 0.9333,
+      "recall_at_5": 0.9333,
+      "mrr_at_10": 0.8556,
+      "ndcg_at_5": 0.8758
+    },
+    {
+      "mode": "hybrid_rrf",
+      "label": "Formula-Aware Hybrid RRF",
+      "recall_at_1": 0.7167,
+      "recall_at_3": 0.9167,
+      "recall_at_5": 0.9333,
+      "mrr_at_10": 0.8153,
+      "ndcg_at_5": 0.8457
+    }
+  ],
+  "recall_at_5_by_category": {
+    "dense_lsa": {
+      "national_line": 1.0,
+      "school_profile": 0.5,
+      "style_strategy": 0.5,
+      "exam_problem": 1.0
+    },
+    "naive_bm25": {
+      "national_line": 1.0,
+      "school_profile": 0.8182,
+      "style_strategy": 0.8333,
+      "exam_problem": 1.0
+    },
+    "bm25": {
+      "national_line": 1.0,
+      "school_profile": 0.8182,
+      "style_strategy": 1.0,
+      "exam_problem": 1.0
+    },
+    "hybrid_rrf": {
+      "national_line": 1.0,
+      "school_profile": 0.8182,
+      "style_strategy": 1.0,
+      "exam_problem": 1.0
+    }
+  }
+}

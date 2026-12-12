@@ -1,0 +1,60 @@
+{"id": "eval_01", "query": "2026年和2025年应用统计专硕A区和B区国家线以及150分单科线分别是多少", "category": "national_line", "relevant_chunk_ids": ["national_lines_2019_2026"]}
+{"id": "eval_02", "query": "清华大学数学科学系2026年复试最低分拟录取最低分学费和初复试占比", "category": "school_profile", "relevant_chunk_ids": ["profile_s01"]}
+{"id": "eval_03", "query": "中国人民大学统计学院2026年复试人数录取人数和参考书目有哪些", "category": "school_profile", "relevant_chunk_ids": ["profile_s02"]}
+{"id": "eval_04", "query": "中国人民大学统计与大数据研究院432复试参考书目贾俊平王星和录取数据", "category": "school_profile", "relevant_chunk_ids": ["profile_s03"]}
+{"id": "eval_05", "query": "中央民族大学2026年432初试参考书目王松桂盛骤贾俊平和录取情况", "category": "school_profile", "relevant_chunk_ids": ["profile_s04"]}
+{"id": "eval_06", "query": "复旦大学大数据学院学费学制是否提供宿舍和2026录取分数线", "category": "school_profile", "relevant_chunk_ids": ["profile_s06"]}
+{"id": "eval_07", "query": "华东师范大学432应用统计2026年录取数据学制和复试信息", "category": "school_profile", "relevant_chunk_ids": ["profile_s10"]}
+{"id": "eval_08", "query": "南开大学应用统计432初复试比例和2026年分数情况", "category": "school_profile", "relevant_chunk_ids": ["profile_s11"]}
+{"id": "eval_09", "query": "上海交通大学2026年432应用统计招生和复试要求", "category": "school_profile", "relevant_chunk_ids": ["profile_s12"]}
+{"id": "eval_10", "query": "山东大学金融研究院432参考书和2026年复试录取统计", "category": "school_profile", "relevant_chunk_ids": ["profile_s13"]}
+{"id": "eval_11", "query": "中国海洋大学432统计学初试考数三还是396，2026拟录取最低分是多少", "category": "school_profile", "relevant_chunk_ids": ["profile_s17"]}
+{"id": "eval_12", "query": "南京大学2026年432复试比例分数权重及进复试录取最低分", "category": "school_profile", "relevant_chunk_ids": ["profile_s18"]}
+{"id": "eval_13", "query": "厦门大学432统计学2026年复试名单和拟录取人数", "category": "school_profile", "relevant_chunk_ids": ["profile_s19"]}
+{"id": "eval_14", "query": "中国科学技术大学432参考书和2026年复试线录取最低分", "category": "school_profile", "relevant_chunk_ids": ["profile_s20"]}
+{"id": "eval_15", "query": "武汉大学2026年432复试人数和初试参考书", "category": "school_profile", "relevant_chunk_ids": ["profile_s22"]}
+{"id": "eval_16", "query": "浙江大学432统计学2026年录取最高分中位分及学制学费", "category": "school_profile", "relevant_chunk_ids": ["profile_s23"]}
+{"id": "eval_17", "query": "中南大学432统计学学制学费及2026录取统计", "category": "school_profile", "relevant_chunk_ids": ["profile_s24"]}
+{"id": "eval_18", "query": "中山大学数学学院2026年432复试淘汰人数和参考书目", "category": "school_profile", "relevant_chunk_ids": ["profile_s29"]}
+{"id": "eval_19", "query": "哈尔滨工业大学432复试科目和2026分数统计", "category": "school_profile", "relevant_chunk_ids": ["profile_s32"]}
+{"id": "eval_20", "query": "北京师范大学432应用统计参考书和2026年招生数据", "category": "school_profile", "relevant_chunk_ids": ["profile_s34"]}
+{"id": "eval_21", "query": "西安交通大学经济与金融学院432录取分数和396还是数三", "category": "school_profile", "relevant_chunk_ids": ["profile_s36"]}
+{"id": "eval_22", "query": "四川大学经济学院432初试科目和2026年录取情况", "category": "school_profile", "relevant_chunk_ids": ["profile_s40"]}
+{"id": "eval_23", "query": "重庆大学2026年432复试最低分和拟录取最低分", "category": "school_profile", "relevant_chunk_ids": ["profile_s42"]}
+{"id": "eval_24", "query": "清华大学432容错率低、收敛性和特征函数等难点以及2026真题风格评价", "category": "style_strategy", "relevant_chunk_ids": ["style_s01"]}
+{"id": "eval_25", "query": "中国人民大学432考察范围和2024年以来真题难度细化趋势", "category": "style_strategy", "relevant_chunk_ids": ["style_s02"]}
+{"id": "eval_26", "query": "中央民族大学2026年简答计算证明和回归分析8.4/11/12章以及660A母题备考策略", "category": "style_strategy", "relevant_chunk_ids": ["style_s04"]}
+{"id": "eval_27", "query": "东北大学2026年取消简答题全部改为计算证明题及多元回归异方差加权最小二乘超纲", "category": "style_strategy", "relevant_chunk_ids": ["style_s05"]}
+{"id": "eval_28", "query": "复旦大学连续5年考察贝叶斯估计、应坚刚概率论原题与韦来生数理统计备考建议", "category": "style_strategy", "relevant_chunk_ids": ["style_s06"]}
+{"id": "eval_29", "query": "南京大学432真题风格特点以及2027考研备考规划", "category": "style_strategy", "relevant_chunk_ids": ["style_s18"]}
+{"id": "eval_30", "query": "中国科学技术大学432真题难度评分和历年风格变化趋势", "category": "style_strategy", "relevant_chunk_ids": ["style_s20"]}
+{"id": "eval_31", "query": "中山大学432真题考察风格和2027应统备考阶段建议", "category": "style_strategy", "relevant_chunk_ids": ["style_s29"]}
+{"id": "eval_32", "query": "哈尔滨工业大学432真题风格与2027备考策略", "category": "style_strategy", "relevant_chunk_ids": ["style_s32"]}
+{"id": "eval_33", "query": "吉林大学432难度评分75和真题风格备考建议", "category": "style_strategy", "relevant_chunk_ids": ["style_s33"]}
+{"id": "eval_34", "query": "大连理工大学432难度评分86和历年真题特点", "category": "style_strategy", "relevant_chunk_ids": ["style_s35"]}
+{"id": "eval_35", "query": "重庆大学432真题风格分析与2027应统备考策略", "category": "style_strategy", "relevant_chunk_ids": ["style_s42"]}
+{"id": "eval_36", "query": "清华大学 投掷硬币 正面向上 先验分布 f(p)=6p(1-p) 后验估计 Cov(X_n,Y_n)", "category": "exam_problem", "relevant_chunk_ids": ["exam_s01_s0_p0"]}
+{"id": "eval_37", "query": "清华大学 极限分布 V_n 2(X_1 X_2 + X_3 X_4)^2 / \\sum X_i^2 正态分布 N(0,1)", "category": "exam_problem", "relevant_chunk_ids": ["exam_s01_s0_p1"]}
+{"id": "eval_38", "query": "清华大学 \\bar{X}^2 是否为 \\theta^2 无偏估计 假设检验 \\alpha=0.05 功效", "category": "exam_problem", "relevant_chunk_ids": ["exam_s01_s0_p2"]}
+{"id": "eval_39", "query": "清华大学 灯泡寿命 10000小时 指数分布 E(\\lambda) 生存函数 S(x|\\lambda) 极大似然估计 MLE", "category": "exam_problem", "relevant_chunk_ids": ["exam_s01_s0_p3"]}
+{"id": "eval_40", "query": "清华大学 均匀分布 U(\\theta, 2\\theta) 置信区间 C_o=[AY,BY] 区间长度期望最小", "category": "exam_problem", "relevant_chunk_ids": ["exam_s01_s0_p4"]}
+{"id": "eval_41", "query": "中国人民大学 有氧运动 无氧运动 体重和体脂率 统计方法", "category": "exam_problem", "relevant_chunk_ids": ["exam_s02_s0_p0"]}
+{"id": "eval_42", "query": "中国人民大学 充分统计量 f(x)=\\theta(1-\\theta)^x T=\\sum X_i 证明", "category": "exam_problem", "relevant_chunk_ids": ["exam_s02_s0_p1"]}
+{"id": "eval_43", "query": "中国人民大学 T = 2(X_1+...+X_m)/\\sqrt{Y_1^2+...+Y_n^2} ~ t(n) 求 m/n", "category": "exam_problem", "relevant_chunk_ids": ["exam_s02_s0_p2"]}
+{"id": "eval_44", "query": "中国人民大学 相关系数 r=0.056 Sig.=0.0465 原假设 备择假设", "category": "exam_problem", "relevant_chunk_ids": ["exam_s02_s0_p3"]}
+{"id": "eval_45", "query": "中国人民大学 时间序列 ARCH 模型 \\sigma_t^2 = \\alpha_0 + \\alpha_1 X_{t-1}^2 宽平稳 尖峰厚尾 E(X_t^4)", "category": "exam_problem", "relevant_chunk_ids": ["exam_s02_s0_p6"]}
+{"id": "eval_46", "query": "中央民族大学 X~N(0,1) Y~N(1,1) P(X-Y<=0) P(X+Y<=1)", "category": "exam_problem", "relevant_chunk_ids": ["exam_s04_s0_p0"]}
+{"id": "eval_47", "query": "复旦大学 2026年真题中关于「设 $x_i \\overset{i.i.d.}{\\sim} \\operatorname{E」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s06_s0_p11"]}
+{"id": "eval_48", "query": "上海交通大学 2026年真题中关于「$X_1, \\cdots, X_n \\overset{i.i.d.}{\\sim} U(\\t」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s11_s2_p2"]}
+{"id": "eval_49", "query": "同济大学 2026年真题中关于「已知概率密度函数」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s12_s2_p6"]}
+{"id": "eval_50", "query": "山东大学 2026年真题中关于「设 $X = (X_1, X_2, X_3)^T$ 服从多维正态分布 $N(0, \\Sig」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s13_s1_p1"]}
+{"id": "eval_51", "query": "中国海洋大学 2026年真题中关于「某研究机构探讨某产品的产量 $X$（千件）与生产成本 $Y$（千元）之间的线性相关关系，收」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s17_s4_p4"]}
+{"id": "eval_52", "query": "南京大学 2026年真题中关于「$X \\sim N(0, \\theta)$，求极大似然估计和 UMVUE。」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s18_s1_p5"]}
+{"id": "eval_53", "query": "东南大学 2026年真题中关于「有回归模型：$y = \\beta_0 + \\beta_1 x + \\varepsilon$」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s19_s2_p5"]}
+{"id": "eval_54", "query": "中国科学技术大学 2026年真题中关于「考虑一般线性回归模型：$y = X\\beta + \\varepsilon$，其中 $X$」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s20_s1_p4"]}
+{"id": "eval_55", "query": "武汉大学 2026年真题中关于「平方根法（Cholesky 分解）解线性方程组。」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s22_s3_p3"]}
+{"id": "eval_56", "query": "中南大学 2026年真题中关于「在 AI 盛行的时代，你学会了哪些统计模型？选一个说说它的原理，适用于什么数据？然后结合自」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s24_s2_p0"]}
+{"id": "eval_57", "query": "中山大学 2026年真题中关于「设 $X_1, \\cdots, X_n \\overset{i.i.d.}{\\sim} f_」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s29_s1_p5"]}
+{"id": "eval_58", "query": "哈尔滨工业大学 2026年真题中关于「二元回归：」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s32_s0_p14"]}
+{"id": "eval_59", "query": "西安交通大学 2026年真题中关于「序列相关与趋势回归：给定两个模型：」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s36_s0_p10"]}
+{"id": "eval_60", "query": "重庆大学 2026年真题中关于「为了研究不同种子 A、B 的产量，选定了 $16$ 块地，每一块地分成两部分，分别种植 A」的题目", "category": "exam_problem", "relevant_chunk_ids": ["exam_s42_s3_p1"]}

@@ -1,0 +1,12 @@
+scikit-learn>=1.6
+pandas>=2.2
+numpy>=2.0
+matplotlib>=3.9
+scipy>=1.14
+jieba>=0.42.1
+rank-bm25>=0.2.2
+openai>=1.50
+streamlit>=1.68
+python-dotenv>=1.0
+nbformat>=5.10
+joblib>=1.4

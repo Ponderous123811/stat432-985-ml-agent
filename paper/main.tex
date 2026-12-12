@@ -1,0 +1,296 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[top=2.4cm,bottom=2.4cm,left=2.3cm,right=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\graphicspath{{../outputs/figures/}{figures/}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+
+\pagestyle{plain}
+
+\title{\bfseries\Large 面向 985 应用统计（432）考研择校与真题检索的\\多模块机器学习问答 Agent 系统设计与消融分析}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+应用统计专业硕士（代码 025200）考研择校涉及多所高校差异化的初复试规则、复试差额淘汰风险评估以及富含 \LaTeX{} 数学表达式的专业课真题检索。传统通用大语言模型（LLM）在垂直院校最新分数线、复试名单分布与最新回忆版真题上缺乏真实先验，极易产生参数幻觉。针对上述问题，本文基于 28 所 985 高校（共 43 个招生方向）2026 年复试与拟录取公开名单、2019--2026 年国家线趋势及 23 套（覆盖 38 个方向）2026 年 432 统计学回忆版 \LaTeX{} 真题，设计并实现了一套集“监督意图路由 + 跨校泛化概率预测 + 无监督院校聚类 + 公式感知混合检索 + 大模型工具调用（Tool-Calling）”于一体的智能问答 Agent 系统，并支持零 API Key 离线可复现运行。
+
+实验结果表明：（1）在 220 条四分类查询基准上，融合多粒度词与字符特征的 \texttt{TF-IDF + Calibrated LinearSVC} 意图分类器达到 \textbf{78.18\%} 的准确率与 \textbf{0.7798} 的 Macro-F1，较规则基线提升 \textbf{+0.1159}；（2）在严格剔除“仅公布拟录取名单”院校后的 30 所竞争性复试队列（$N=1{,}345$）上，采用无信息泄露的复试前相对位次特征，正则化逻辑回归（Logistic Regression）在按院校分组留一的 5-Fold \texttt{GroupKFold} 跨校验证中取得最高 \texttt{ROC-AUC = 0.8543}、\texttt{PR-AUC = 0.9587} 与最低 \texttt{Brier Score = 0.1227}，显著优于在跨校迁移下出现过拟合的树模型；（3）无监督 \texttt{K-Means} 与 \texttt{PCA}（二维累计方差解释率 \textbf{70.48\%}）将 42 个有效方向稳定划分为三大考研梯队画像；（4）在 60 条标准检索基准上，保留数学原子词元与领域词典的 \texttt{Formula-Aware BM25} 将 \texttt{Recall@5} 提升至 \textbf{93.33\%}、\texttt{MRR@10} 提升至 \textbf{0.8556}，\texttt{Hybrid RRF} 兼顾了语义补充与公式精确召回。
+
+\vspace{0.5em}
+\noindent\textbf{关键词：}机器学习路由；跨校泛化预测；概率校准；无监督聚类；公式感知 RAG；Tool-Calling Agent
+\end{abstract}
+
+\section{引言}
+
+近年来，应用统计专业硕士（025200）凭借学科交叉属性成为考研热门方向。然而，考生在择校规划与 432 专业课备考过程中面临三方面核心信息壁垒：
+\begin{enumerate}[leftmargin=2em,itemsep=0.2em]
+  \item \textbf{多院系细粒度规则异构}：同一高校不同学院在考试科目（如数学三与 396 经济类联考）、初试权重与复试差额比上差异显著。例如，复旦大学四个涉统院系虽同考数学三，但复试线与加权规则各有侧重；中国人民大学统计学院与统计与大数据研究院虽使用同套 432 试卷，录取门槛却存在显著分层。
+  \item \textbf{过线不等于上岸的决策风险}：仅凭往年复试线难以量化真实录取概率。部分高校存在高淘汰率（如重庆大学 2026 年复试录取率约为 $60.7\%$），而部分方向一志愿进复试后全员拟录取，传统规则阈值无法给出经过概率校准的“冲稳保”定量依据。
+  \item \textbf{含 \LaTeX{} 数学符号的真题检索失效}：432 真题文本大量包含如 \verb|\theta|、\verb|\chi^2|、\verb|\bar{X}^2| 与 $U(\theta, 2\theta)$ 等符号表达。常规中文分词器易剥离反斜杠并破坏符号结构，导致核心考点检索召回率大幅下滑。
+\end{enumerate}
+
+针对上述痛点，本文提出“本地机器学习计算引擎决定数值与概率、公式感知混合检索提供原始证据、大语言模型负责工具编排与自然语言综合”的分层 Agent 架构。本文主要贡献包括：
+\begin{itemize}[leftmargin=2em,itemsep=0.2em]
+  \item 完成了面向真实考研名单的\textbf{选择偏差与信息泄露审计}，构建 14 维复试前可观测相对位置特征，验证了简单线性模型在跨校 \texttt{GroupKFold} 验证下的泛化优势；
+  \item 构建了涵盖意图分类、概率校准预测、无监督聚类与公式感知混合检索的四位一体实验基准，全部实验指标与可视化看板均支持一键离线复现；
+  \item 实现了集成 DeepSeek Tool-Calling 与离线确定性回退的 Streamlit 多页面交互系统，兼具可解释思考链展示与零幻觉边界防护。
+\end{itemize}
+
+\section{数据工程与防信息泄露审计}
+
+\subsection{多源知识库与名单构建}
+系统数据管线（\texttt{src/build\_dataset.py}）从结构化院校档案与真题源中无损构建以下数据集：
+\begin{itemize}[leftmargin=2em,itemsep=0.15em]
+  \item \textbf{院校结构化档案}：覆盖 28 所 985 高校共 43 个招生方向（含 2026 年复试线、拟录取最低/中位/平均分、复试比、初试权重、学费学制、参考书及备考风格总结）；
+  \item \textbf{真实候选人名单}：共抽取 $1{,}509$ 条 2026 年初复试明细记录（同时显式过滤 2 条 \texttt{waitlist} 递补记录）；
+  \item \textbf{混合检索知识库}：切分为 434 条语义完整的知识块，包括 1 条 2019--2026 年国家线总表、43 条院校档案摘要、41 条命题风格与备考策略块以及 349 道 2026 年 432 真题小题（来自 23 套独立回忆版真题，覆盖 38 个方向）。
+\end{itemize}
+
+\subsection{选择偏差控制（Selection Bias Control）}
+在真实高校公示系统中，部分院系仅公布最终“拟录取名单”（即全样本标签均为正例 $y=1$，如西安交通大学数学与统计学院、四川大学数学学院、西北工业大学等），另有少数方向缺乏公开明细（如国防科技大学）。若直接将非对照队列混入二分类训练，分类器会将特定院校特征或低分拟录取样本错误拟合为全局 $100\%$ 录取。
+
+经标签分布审计，我们严格筛选出同时公开了“进复试但被淘汰（$y=0$）”与“拟录取（$y=1$）”样本的 \textbf{30 所竞争性复试院校队列}（样本总数 $N=1{,}345$，正例比例 $79.26\%$）作为监督学习训练与交叉验证集，并在模型推理期对非对照院校附加解释性风险提示。
+
+\subsection{复试前可观测特征工程}
+为杜绝 Target Leakage，建模严格禁用复试后才可知晓的事后统计量（如拟录取最低分、拟录取中位分），仅利用复试名单公布时刻已知的初试分布与招生规则构建 14 维特征向量 $\mathbf{x} \in \mathbb{R}^{14}$，见表~\ref{tab:features}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{无信息泄露的 14 维复试前可观测特征体系}
+  \label{tab:features}
+  \small
+  \begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{特征类别} & \textbf{特征标识} & \textbf{数学定义与物理含义} \\
+    \midrule
+    \multirow{4}{*}{分数边界差值}
+      & \texttt{delta\_from\_reexam\_line} & $S_{\text{total}} - S_{\text{reexam\_line}}$，考生总分超出复试线分值 \\
+      & \texttt{delta\_from\_median} & $S_{\text{total}} - \text{Median}(S_{\text{cohort}})$，距复试队列中位分差 \\
+      & \texttt{delta\_from\_avg} & $S_{\text{total}} - \bar{S}_{\text{cohort}}$，距复试队列平均分差 \\
+      & \texttt{delta\_from\_max} & $S_{\text{total}} - S_{\max,\text{cohort}}$，距复试队列最高分差 \\
+    \midrule
+    \multirow{2}{*}{相对分位位置}
+      & \texttt{norm\_position\_in\_cohort} & $(S_{\text{total}} - S_{\min}) / \max(S_{\max} - S_{\min}, 1)$，区间归一化位置 \\
+      & \texttt{cohort\_percentile\_rank} & 考生初试总分在进复试名单内的百分位排名 $[0, 100]$ \\
+    \midrule
+    \multirow{3}{*}{院校竞争结构}
+      & \texttt{reexam\_ratio\_num} & 院校复试差额比例数值（如 $1.2$、$1.5$） \\
+      & \texttt{prelim\_weight\_num} & 初试成绩在总成绩中的折算权重（如 $0.5$、$0.7$） \\
+      & \texttt{cohort\_count} & 该方向当年进复试考生人数规模 \\
+    \midrule
+    \multirow{2}{*}{科目属性标识}
+      & \texttt{is\_math3} & 公共课数学是否为数学三（否则为 396 经综）的二值标识 \\
+      & \texttt{is\_eng1} & 公共课外语是否为英语一的二值标识 \\
+    \midrule
+    \multirow{3}{*}{单科偏差特征}
+      & \texttt{has\_subscores} & 该名单是否公开数学与专业课单科明细的指示变量 \\
+      & \texttt{math\_diff\_from\_avg} & 数学单科超出院校均分之差（缺失置 0） \\
+      & \texttt{stat432\_diff\_from\_avg} & 432 专业课超出院校均分之差（缺失置 0） \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{系统架构与核心机器学习方法}
+
+\subsection{监督多分类：Query 意图路由器}
+为将用户自然语言精准调度至对应工具，本文人工构造并核验了包含 4 类意图、每类 55 条共 $N=220$ 条均衡查询数据集：信息/数据查询（\texttt{fact\_lookup}）、择校推荐与录取预测（\texttt{school\_recommend\_predict}）、26 真题检索（\texttt{exam\_search}）及风格与备考策略（\texttt{prep\_strategy}）。
+
+特征提取采用 \texttt{FeatureUnion} 融合两路稀疏 TF-IDF 表示：（1）基于定制正则 \verb|(?:\\[a-zA-Z]+|[A-Za-z0-9_]+|[\u4e00-\u9fff]{1,2})| 的 1--2 元词特征，完整保留 \LaTeX{} 命令与专业课编号；（2）单词边界字符级 \texttt{char\_wb} $(2,4)$-gram 特征，提升对“复旦大数据”“432 稳不稳”等口语缩写的泛化能力。基分类器选用线性支持向量机（\texttt{LinearSVC}），并通过 3 折内部 Platt Scaling（Sigmoid 函数拟合）输出经概率校准的后验分布：
+\begin{equation}
+  P(y = c \mid f_c(q)) = \frac{1}{1 + \exp\big(A_c f_c(q) + B_c\big)}
+\end{equation}
+其中 $f_c(q)$ 为样本 $q$ 在第 $c$ 类超平面上的决策函数值，标量参数 $A_c, B_c$ 通过极大似然估计优化得到。
+
+\subsection{监督二分类：拟录取概率预测与跨校泛化校准}
+在竞争性复试队列上对比三类代表性表格机器学习模型：
+\begin{itemize}[leftmargin=2em,itemsep=0.15em]
+  \item \textbf{标准化正则化逻辑回归}（\texttt{StandardScaler + LogisticRegression}）：预测概率 $\hat{p}_i = \sigma(\mathbf{w}^\top \tilde{\mathbf{x}}_i + b)$，天然优化对数似然损失，保持良好的概率校准特性；
+  \item \textbf{保序校准随机森林}（\texttt{CalibratedClassifierCV(RandomForestClassifier, isotonic)}）：260 棵最大深度为 6 的决策树，结合非参数保序回归修正概率偏移；
+  \item \textbf{直方图梯度提升树}（\texttt{HistGradientBoostingClassifier}）：通过直方图分箱拟合特征间高阶非线性交互。
+\end{itemize}
+
+评估同时引入常规 5-Fold \texttt{StratifiedKFold} 与严苛的 5-Fold \texttt{GroupKFold}（以 \texttt{school\_id} 为分组键，确保测试折中的目标高校在训练集中完全未曾出现）。除判别指标 \texttt{ROC-AUC} 与 \texttt{PR-AUC} 外，采用 Brier Score 严格度量预测概率的真实校准误差：
+\begin{equation}
+  \mathrm{Brier} = \frac{1}{N}\sum_{i=1}^{N} (\hat{p}_i - y_i)^2
+\end{equation}
+
+\subsection{无监督学习：985 院校画像聚类（K-Means + PCA）}
+针对 42 个拥有 2026 年统计指标的 985 方向，构造混合表征向量：7 维标准化录取结构特征（复试线、拟录取最低分、拟录取均分、复试录取率、真题难度评分、降权处理的初试权重与截尾复试比）拼接命题风格描述文本（\texttt{styleSummary}）的字符级 TF-IDF 经 3 维 \texttt{TruncatedSVD} 降维后的文本潜向量（权重 $0.20$）。为避免极端院校单独成簇导致的图像畸变，在扫描聚类数 $K \in [2, 7]$ 时加入最小簇规模约束 $\min_k |C_k| \ge 4$，结合轮廓系数（Silhouette Score）确定最优梯队数 $K=3$，并通过主成分分析（PCA）投影至二维空间支持相似院校平替推荐。
+
+\subsection{公式感知 Hybrid RAG 与 Tool-Calling 编排}
+为克服普通分词器撕裂数学表达式的问题，设计公式感知分词函数 \texttt{formula\_aware\_tokenize}：
+\begin{enumerate}[leftmargin=2em,itemsep=0.15em]
+  \item 利用正则表达式优先抽取完整的 \LaTeX{} 命令、带下标/上标符号及数值常量；
+  \item 向 \texttt{jieba} 词典注入 60 余个 432 核心专有名词（如“极大似然估计”“充分统计量”“宽平稳”“茆诗松”）；
+  \item 对连续中文片段追加相邻二字切分（Bigrams），提高未登录院系简称的召回鲁棒性。
+\end{enumerate}
+
+检索端并行运行公式感知稀疏检索 \texttt{BM25Okapi}、192 维 L2 归一化 \texttt{TruncatedSVD (LSA)} 稠密语义检索与字符/词混合 TF-IDF 检索，并通过加权倒数排名融合（Reciprocal Rank Fusion, RRF）汇总最终排序：
+\begin{equation}
+  \mathrm{Score}_{\mathrm{RRF}}(d \mid q) = \sum_{m \in \{\mathrm{BM25}, \mathrm{LSA}, \mathrm{TFIDF}\}} \frac{w_m}{k + \mathrm{rank}_m(d)}, \quad k = 15
+\end{equation}
+前端由 \texttt{Calibrated LinearSVC} 先行输出意图分布作为先验提示，再调用 DeepSeek Function-Calling（支持 \texttt{deepseek-chat} 与 \texttt{deepseek-reasoner}）按需链式触发 5 个专业工具；在无 API Key 环境下自动切换至离线确定性管线完成零幻觉输出。
+
+\section{实验设计与消融分析}
+
+\subsection{实验一：Query 意图分类对比实验}
+在 220 条四分类查询集上执行 5 折分层交叉验证，对比启发式关键词规则基线与三类统计学习分类器，结果见表~\ref{tab:intent}，混淆矩阵与性能对比见图~\ref{fig:intent}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{四分类 Query 意图路由器交叉验证对比结果（$N=220$）}
+  \label{tab:intent}
+  \small
+  \begin{tabular}{l c c c c}
+    \toprule
+    \textbf{模型方案} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{Weighted-F1} & \textbf{相对基线提升（Macro-F1）} \\
+    \midrule
+    Rule-Based Heuristic（启发式规则） & 0.6864 & 0.6639 & 0.6639 & --- \\
+    TF-IDF + MultinomialNB & 0.7455 & 0.7423 & 0.7423 & +0.0784 \\
+    TF-IDF + LogisticRegression & 0.7773 & 0.7750 & 0.7750 & +0.1111 \\
+    \textbf{TF-IDF + Calibrated LinearSVC} & \textbf{0.7818} & \textbf{0.7798} & \textbf{0.7798} & \textbf{+0.1159} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_intent_confusion_matrix.png}
+  \caption{四分类意图路由器模型对比与 Calibrated LinearSVC 混淆矩阵}
+  \label{fig:intent}
+\end{figure}
+
+由图~\ref{fig:intent} 可知，「26真题检索」召回高达 $54/55$，「风格与备考策略」达 $45/55$；少量误分集中在“信息查询”与“择校推荐”边界问句（如“哪所 985 复试线最低”兼具事实查询与选校属性），在实际 Agent 中通过注入四类置信度概率，引导 LLM 在不确定时组合调用查询与推荐工具加以消解。
+
+\subsection{实验二：拟录取概率预测与跨校泛化对比}
+表~\ref{tab:admission} 汇总了 30 所竞争性复试院校队列在同校混合验证（\texttt{StratifiedKFold}）与严格跨校验证（\texttt{GroupKFold}）下的完整对比指标；跨校 ROC 曲线、校准曲线与排列特征重要性分别见图~\ref{fig:roc} 与图~\ref{fig:imp}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{拟录取概率预测模型在不同交叉验证协议下的性能对比（$N=1{,}345$）}
+  \label{tab:admission}
+  \small
+  \begin{tabular}{l l c c c c c}
+    \toprule
+    \textbf{验证协议} & \textbf{模型} & \textbf{ROC-AUC} & \textbf{PR-AUC} & \textbf{Accuracy} & \textbf{F1} & \textbf{Brier Score ($\downarrow$)} \\
+    \midrule
+    \multirow{3}{*}{StratifiedKFold}
+      & LogisticRegression & \textbf{0.8678} & \textbf{0.9624} & 0.8357 & 0.9001 & 0.1143 \\
+      & RandomForest (Calibrated) & 0.8632 & 0.9587 & 0.8112 & 0.8918 & 0.1183 \\
+      & HistGradientBoosting & 0.8650 & 0.9575 & \textbf{0.8401} & \textbf{0.9018} & \textbf{0.1129} \\
+    \midrule
+    \multirow{3}{*}{\textbf{GroupKFold（跨校）}}
+      & \textbf{LogisticRegression} & \textbf{0.8543} & \textbf{0.9587} & \textbf{0.8171} & \textbf{0.8886} & \textbf{0.1227} \\
+      & RandomForest (Calibrated) & 0.8222 & 0.9435 & 0.7888 & 0.8800 & 0.1301 \\
+      & HistGradientBoosting & 0.8262 & 0.9455 & 0.8082 & 0.8827 & 0.1299 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig2_admission_roc_calibration.png}
+  \caption{5-Fold GroupKFold 跨校验证 ROC 曲线与概率可靠性校准曲线}
+  \label{fig:roc}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{fig3_admission_feature_importance.png}
+  \caption{GroupKFold 验证下基于排列重要性（Permutation Importance）的核心特征贡献度排序}
+  \label{fig:imp}
+\end{figure}
+
+\textbf{核心实验洞见：}在允许同一院校样本同时出现在训练集和测试集的 \texttt{StratifiedKFold} 中，\texttt{HistGradientBoosting} 的准确率和 Brier Score 略微领先；然而当切换到贴合新院校迁移场景的 \texttt{GroupKFold} 协议时，两类树模型的 ROC-AUC 均显著下跌近 $0.04$，而\textbf{正则化逻辑回归仅微降 $0.0135$ 并全面包揽跨校 ROC-AUC（0.8543）、PR-AUC（0.9587）与 Brier Score（0.1227）三项第一}。这表明经领域相对位置工程转换后，核心判别边界已趋近单调线性超平面，树模型的非参数分段拟合反而容易记忆特定院校复试人数的局部台阶噪声。图~\ref{fig:imp} 进一步验证了“总分距复试中位分差（\texttt{delta\_from\_median}）”是最核心预测因子（打乱后 AUC 下降 $0.1137$），其次为队列百分位排名（$0.0559$）与区间归一化位置（$0.0396$）。
+
+\subsection{实验三：985 院校无监督聚类分析}
+如图~\ref{fig:cluster} 所示，在满足 $\min |C_k| \ge 4$ 的前提下确定 $K=3$（轮廓系数 $0.2308$），PCA 二维平面累计解释 $70.48\%$ 总方差（PC1 占比 $50.31\%$，PC2 占比 $20.17\%$），三大聚类画像具有清晰的考研择校语义：
+\begin{itemize}[leftmargin=2em,itemsep=0.15em]
+  \item \textbf{Cluster 0（稳健高性价比上岸档，11 个方向）}：平均拟录取最低分 $354.2$，平均复试录取率 $88.2\%$（代表：东北大学、山东大学部分院系、人大统计与大数据研究院、武汉大学等）；
+  \item \textbf{Cluster 1（热门 985 中坚主力档，21 个方向）}：平均拟录取最低分 $386.2$，平均录取率 $89.3\%$（代表：复旦大学四院系、上海交通大学、华东师范大学、厦门大学、中南大学、四川大学数学学院等）；
+  \item \textbf{Cluster 2（顶尖高门槛/强筛选竞争档，10 个方向）}：平均拟录取最低分 $392.1$，平均复试录取率仅 $67.0\%$，真题平均难度高达 $88.9$（代表：清华大学、中国人民大学统计学院、南京大学、中国科学技术大学、中山大学数学学院、重庆大学等）。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig4_school_clusters.png}
+  \caption{K-Means 轮廓系数扫描与 42 个 985 方向 PCA 二维梯队聚类分布}
+  \label{fig:cluster}
+\end{figure}
+
+\subsection{实验四：Formula-Aware Hybrid RAG 消融实验}
+在包含国家线、院校档案、风格策略及 26 年真题四类共 $N=60$ 条标准评测问句上开展检索消融，结果如表~\ref{tab:rag} 与图~\ref{fig:rag} 所示。
+
+\begin{table}[htbp]
+  \centering
+  \caption{不同检索策略在 60 条标准问答基准上的消融对比}
+  \label{tab:rag}
+  \small
+  \begin{tabular}{l c c c c c c}
+    \toprule
+    \textbf{检索方案} & \textbf{Recall@1} & \textbf{Recall@3} & \textbf{Recall@5} & \textbf{MRR@10} & \textbf{nDCG@5} & \textbf{风格策略 R@5} \\
+    \midrule
+    Dense Semantic (LSA 192d) & 0.5500 & 0.6667 & 0.7167 & 0.6263 & 0.6357 & 0.5000 \\
+    Naive BM25（无公式优化） & 0.7333 & 0.9000 & 0.9000 & 0.8157 & 0.8341 & 0.8333 \\
+    \textbf{Formula-Aware BM25} & \textbf{0.7833} & \textbf{0.9333} & \textbf{0.9333} & \textbf{0.8556} & \textbf{0.8758} & \textbf{1.0000} \\
+    \textbf{Formula-Aware Hybrid RRF} & 0.7167 & 0.9167 & \textbf{0.9333} & 0.8153 & 0.8457 & \textbf{1.0000} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig5_rag_ablation.png}
+  \caption{Formula-Aware Hybrid RAG 与基线检索方案消融对比}
+  \label{fig:rag}
+\end{figure}
+
+消融结果证实：单纯依赖 LSA 稠密语义向量在精确院校代码与公式查询上表现薄弱（Recall@5 仅 $71.67\%$）；引入 \LaTeX{} 公式原子分词与专业统计学词典后，\texttt{Formula-Aware BM25} 较传统 Naive BM25 在 \textbf{Recall@1 上净提升 $+5.0\%$}、在 \textbf{MRR@10 上净提升 $+3.99\%$}，风格策略类召回达到 $100\%$；进一步融合多路倒数排名（Hybrid RRF）在保持 $93.33\%$ Recall@5 上限的同时增强了近义改写问句的泛化召回能力。
+
+\section{局限性与未来工作}
+
+\begin{enumerate}[leftmargin=2em,itemsep=0.2em]
+  \item \textbf{复试面试特征未观测上界}：绝大多数高校公开名单仅披露初试分项成绩，考生在复试中的科研经历、专业面试与英语口语表现属于隐变量，这客观解释了纯初试特征在跨校验证下的 AUC 天花板（约 $0.85$--$0.87$）。
+  \item \textbf{神经网络双塔与重排器接入}：为保障课程大作业的离线快速复现，当前稠密向量路选用 192 维 LSA；后续工程迭代中可替换为 \texttt{BGE-M3} 中文向量嵌入模型并引入 Cross-Encoder 精排以进一步推高 Recall@1。
+  \item \textbf{跨年份“大小年”时间序列校准}：当前名单训练样本集中于 2026 届考生，未来可合并 2023--2025 届多期复试名单，引入年度分数通胀偏移量进行时间序列动态校准。
+\end{enumerate}
+
+\section{结论}
+
+本文围绕 985 应用统计（432）考研择校与备考核心痛点，完成了从多源数据防泄露审计、三类监督/无监督机器学习模型对比验证、公式感知混合检索消融到 Streamlit + DeepSeek Tool-Calling 问答系统工程落地的全链路实现。全部工具边界测试与多页面 UI 自动化测试均已通过，充分验证了机器学习计算引擎与大语言模型协同在垂直教育决策领域的可行性与可靠性。
+
+\begin{thebibliography}{9}
+  \bibitem{platt2000} Platt J C. Probabilities for SV machines[M]//\textit{Advances in Large Margin Classifiers}. Cambridge: MIT Press, 2000: 61--74.
+  \bibitem{robertson2009} Robertson S, Zaragoza H. The probabilistic relevance framework: BM25 and beyond[J]. \textit{Foundations and Trends in Information Retrieval}, 2009, 3(4): 333--389.
+  \bibitem{cormack2009} Cormack G V, Clarke C L A, B\"uttcher S. Reciprocal rank fusion outperforms condorcet and individual rank learning methods[C]//\textit{Proceedings of the 32nd International ACM SIGIR Conference on Research and Development in Information Retrieval}. 2009: 758--759.
+  \bibitem{yao2023} Yao S, Zhao J, Yu D, et al. ReAct: Synergizing reasoning and acting in language models[C]//\textit{International Conference on Learning Representations (ICLR)}. 2023.
+  \bibitem{pedregosa2011} Pedregosa F, Varoquaux G, Gramfort A, et al. Scikit-learn: Machine learning in Python[J]. \textit{Journal of Machine Learning Research}, 2011, 12: 2825--2830.
+\end{thebibliography}
+
+\end{document}

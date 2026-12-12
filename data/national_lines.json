@@ -1,0 +1,74 @@
+[
+  {
+    "year": 2026,
+    "aTotal": 324,
+    "aSingle100": 40,
+    "aSingle150": 60,
+    "bTotal": 314,
+    "bSingle100": 37,
+    "bSingle150": 56
+  },
+  {
+    "year": 2025,
+    "aTotal": 323,
+    "aSingle100": 40,
+    "aSingle150": 60,
+    "bTotal": 313,
+    "bSingle100": 37,
+    "bSingle150": 56
+  },
+  {
+    "year": 2024,
+    "aTotal": 338,
+    "aSingle100": 47,
+    "aSingle150": 71,
+    "bTotal": 328,
+    "bSingle100": 44,
+    "bSingle150": 66
+  },
+  {
+    "year": 2023,
+    "aTotal": 346,
+    "aSingle100": 48,
+    "aSingle150": 72,
+    "bTotal": 336,
+    "bSingle100": 45,
+    "bSingle150": 68
+  },
+  {
+    "year": 2022,
+    "aTotal": 360,
+    "aSingle100": 52,
+    "aSingle150": 78,
+    "bTotal": 350,
+    "bSingle100": 49,
+    "bSingle150": 74
+  },
+  {
+    "year": 2021,
+    "aTotal": 348,
+    "aSingle100": 49,
+    "aSingle150": 74,
+    "bTotal": 338,
+    "bSingle100": 46,
+    "bSingle150": 69
+  },
+  {
+    "year": 2020,
+    "aTotal": 343,
+    "aSingle100": 48,
+    "aSingle150": 72,
+    "bTotal": 333,
+    "bSingle100": 45,
+    "bSingle150": 68
+  },
+  {
+    "year": 2019,
+    "aTotal": 345,
+    "aSingle100": 49,
+    "aSingle150": 74,
+    "bTotal": 335,
+    "bSingle100": 46,
+    "bSingle150": 69
+  }
+]

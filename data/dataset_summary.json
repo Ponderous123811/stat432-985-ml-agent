@@ -1,0 +1,15 @@
+{
+  "schools_count": 43,
+  "schools_with_2026_exam": 38,
+  "unique_exams_count": 23,
+  "roster_rows_total": 1509,
+  "roster_rows_competitive_30schools": 1345,
+  "skipped_waitlist_rows": 2,
+  "rag_chunks_total": 434,
+  "rag_chunks_by_type": {
+    "national_line": 1,
+    "school_profile": 43,
+    "style_strategy": 41,
+    "exam_problem": 349
+  }
+}

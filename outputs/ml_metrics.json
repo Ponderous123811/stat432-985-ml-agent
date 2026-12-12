@@ -1,0 +1,324 @@
+{
+  "intent_classification": {
+    "dataset_size": 220,
+    "best_model": "TF-IDF + Calibrated LinearSVC",
+    "benchmark": [
+      {
+        "model": "Rule-Based Heuristic",
+        "accuracy": 0.6864,
+        "macro_f1": 0.6639,
+        "weighted_f1": 0.6639
+      },
+      {
+        "model": "TF-IDF + MultinomialNB",
+        "accuracy": 0.7455,
+        "macro_f1": 0.7423,
+        "weighted_f1": 0.7423
+      },
+      {
+        "model": "TF-IDF + LogisticRegression",
+        "accuracy": 0.7773,
+        "macro_f1": 0.775,
+        "weighted_f1": 0.775
+      },
+      {
+        "model": "TF-IDF + Calibrated LinearSVC",
+        "accuracy": 0.7818,
+        "macro_f1": 0.7798,
+        "weighted_f1": 0.7798
+      }
+    ],
+    "confusion_matrix": [
+      [
+        38,
+        10,
+        1,
+        6
+      ],
+      [
+        17,
+        35,
+        0,
+        3
+      ],
+      [
+        0,
+        0,
+        54,
+        1
+      ],
+      [
+        2,
+        5,
+        3,
+        45
+      ]
+    ]
+  },
+  "admission_prediction": {
+    "dataset_rows": 1345,
+    "schools_used": 30,
+    "positive_rate": 0.7926,
+    "best_group_model": "LogisticRegression",
+    "stratified_cv": [
+      {
+        "model": "LogisticRegression",
+        "roc_auc": 0.8678,
+        "pr_auc": 0.9624,
+        "accuracy": 0.8357,
+        "f1": 0.9001,
+        "brier": 0.1143
+      },
+      {
+        "model": "RandomForest (Calibrated)",
+        "roc_auc": 0.8632,
+        "pr_auc": 0.9587,
+        "accuracy": 0.8112,
+        "f1": 0.8918,
+        "brier": 0.1183
+      },
+      {
+        "model": "HistGradientBoosting",
+        "roc_auc": 0.865,
+        "pr_auc": 0.9575,
+        "accuracy": 0.8401,
+        "f1": 0.9018,
+        "brier": 0.1129
+      }
+    ],
+    "group_cv": [
+      {
+        "model": "LogisticRegression",
+        "roc_auc": 0.8543,
+        "pr_auc": 0.9587,
+        "accuracy": 0.8171,
+        "f1": 0.8886,
+        "brier": 0.1227
+      },
+      {
+        "model": "RandomForest (Calibrated)",
+        "roc_auc": 0.8222,
+        "pr_auc": 0.9435,
+        "accuracy": 0.7888,
+        "f1": 0.88,
+        "brier": 0.1301
+      },
+      {
+        "model": "HistGradientBoosting",
+        "roc_auc": 0.8262,
+        "pr_auc": 0.9455,
+        "accuracy": 0.8082,
+        "f1": 0.8827,
+        "brier": 0.1299
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "delta_from_median",
+        "feature_cn": "总分距复试中位分差",
+        "importance_mean": 0.1137,
+        "importance_std": 0.0716
+      },
+      {
+        "feature": "cohort_percentile_rank",
+        "feature_cn": "复试名单初试分位排名",
+        "importance_mean": 0.0559,
+        "importance_std": 0.043
+      },
+      {
+        "feature": "norm_position_in_cohort",
+        "feature_cn": "复试分数区间归一化位置",
+        "importance_mean": 0.0396,
+        "importance_std": 0.0232
+      },
+      {
+        "feature": "cohort_count",
+        "feature_cn": "进复试人数规模",
+        "importance_mean": 0.0198,
+        "importance_std": 0.028
+      },
+      {
+        "feature": "reexam_ratio_num",
+        "feature_cn": "院校复试比例",
+        "importance_mean": 0.0181,
+        "importance_std": 0.0286
+      },
+      {
+        "feature": "delta_from_avg",
+        "feature_cn": "总分距复试均分差",
+        "importance_mean": 0.0176,
+        "importance_std": 0.02
+      },
+      {
+        "feature": "delta_from_reexam_line",
+        "feature_cn": "总分超出复试线分差",
+        "importance_mean": 0.0089,
+        "importance_std": 0.0055
+      },
+      {
+        "feature": "is_eng1",
+        "feature_cn": "是否考英语一",
+        "importance_mean": 0.0026,
+        "importance_std": 0.0026
+      },
+      {
+        "feature": "math_diff_from_avg",
+        "feature_cn": "数学单科超出均分差",
+        "importance_mean": 0.0024,
+        "importance_std": 0.0024
+      },
+      {
+        "feature": "delta_from_max",
+        "feature_cn": "总分距最高分差",
+        "importance_mean": 0.0018,
+        "importance_std": 0.002
+      },
+      {
+        "feature": "stat432_diff_from_avg",
+        "feature_cn": "432专业课超出均分差",
+        "importance_mean": 0.0007,
+        "importance_std": 0.0007
+      },
+      {
+        "feature": "is_math3",
+        "feature_cn": "是否考数三",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "has_subscores",
+        "feature_cn": "是否有单科明细",
+        "importance_mean": 0.0,
+        "importance_std": 0.0
+      },
+      {
+        "feature": "prelim_weight_num",
+        "feature_cn": "初试成绩权重",
+        "importance_mean": -0.0007,
+        "importance_std": 0.0011
+      }
+    ]
+  },
+  "school_clustering": {
+    "best_k": 3,
+    "pca_explained_variance": [
+      0.5031,
+      0.2017
+    ],
+    "k_selection": [
+      {
+        "k": 2,
+        "silhouette": 0.3201,
+        "min_cluster_size": 12,
+        "inertia": 156.6
+      },
+      {
+        "k": 3,
+        "silhouette": 0.2308,
+        "min_cluster_size": 10,
+        "inertia": 129.71
+      },
+      {
+        "k": 4,
+        "silhouette": 0.2088,
+        "min_cluster_size": 5,
+        "inertia": 111.32
+      },
+      {
+        "k": 5,
+        "silhouette": 0.1643,
+        "min_cluster_size": 5,
+        "inertia": 98.79
+      },
+      {
+        "k": 6,
+        "silhouette": 0.188,
+        "min_cluster_size": 1,
+        "inertia": 86.58
+      },
+      {
+        "k": 7,
+        "silhouette": 0.1739,
+        "min_cluster_size": 2,
+        "inertia": 77.84
+      }
+    ],
+    "clusters": [
+      {
+        "cluster_id": 0,
+        "count": 11,
+        "mean_admitted_min": 354.2,
+        "mean_admitted_rate": 0.882,
+        "mean_difficulty": 85.9,
+        "pct_396": 0.27,
+        "members": [
+          "中国人民大学 · 统计与大数据研究院",
+          "东北大学 · 理学院（秦皇岛）",
+          "山东大学 · 金融研究院",
+          "山东大学 · 数学与统计学院",
+          "山东大学 · 数据科学研究院",
+          "武汉大学",
+          "中山大学 · 数学学院（珠海）",
+          "东北大学 · 理学院（佛山）",
+          "哈尔滨工业大学",
+          "东北大学 · 理学院",
+          "西北工业大学"
+        ],
+        "persona_label": "稳健高性价比上岸档"
+      },
+      {
+        "cluster_id": 1,
+        "count": 21,
+        "mean_admitted_min": 386.2,
+        "mean_admitted_rate": 0.893,
+        "mean_difficulty": 84.1,
+        "pct_396": 0.05,
+        "members": [
+          "中央民族大学",
+          "复旦大学 · 大数据学院",
+          "复旦大学 · 上海数学中心",
+          "复旦大学 · 数学科学学院",
+          "复旦大学 · 上海数学与交叉学科研究院",
+          "华东师范大学",
+          "上海交通大学",
+          "山东大学 · 经济研究院",
+          "中国海洋大学",
+          "东南大学",
+          "厦门大学 · 统计学与数据科学系",
+          "华中科技大学",
+          "中南大学",
+          "北京师范大学（珠海） · 01方向",
+          "北京师范大学（珠海） · 02方向",
+          "北京师范大学（珠海） · 03方向",
+          "吉林大学",
+          "西安交通大学 · 数学与统计学院",
+          "兰州大学",
+          "四川大学 · 数学学院",
+          "哈尔滨工业大学 · 数学学院（苏州基地）"
+        ],
+        "persona_label": "热门985中坚主力档"
+      },
+      {
+        "cluster_id": 2,
+        "count": 10,
+        "mean_admitted_min": 392.1,
+        "mean_admitted_rate": 0.67,
+        "mean_difficulty": 88.9,
+        "pct_396": 0.0,
+        "members": [
+          "清华大学 · 数学科学系",
+          "中国人民大学 · 统计学院",
+          "同济大学",
+          "南京大学",
+          "中国科学技术大学",
+          "中山大学 · 数学学院",
+          "大连理工大学",
+          "西安交通大学 · 经济与金融学院",
+          "四川大学 · 经济学院",
+          "重庆大学"
+        ],
+        "persona_label": "顶尖高门槛神仙竞争档"
+      }
+    ]
+  }
+}
